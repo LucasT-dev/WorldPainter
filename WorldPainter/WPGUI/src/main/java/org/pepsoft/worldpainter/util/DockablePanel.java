@@ -19,10 +19,12 @@ public final class DockablePanel extends JPanel implements Dockable, Scrollable 
     private static final Icon ICON_PIN = IconUtils.loadScaledIcon("org/pepsoft/worldpainter/icons/pin.png");
     private final String persistentID;
     private final String tabText;
+    private final boolean scrollable;
     private Icon icon;
 
     private final boolean isClosable;
     private final boolean isFloatingAllowed;
+
 
     private DockablePanel(
             Window mainWindow,
@@ -45,6 +47,7 @@ public final class DockablePanel extends JPanel implements Dockable, Scrollable 
         this.icon = icon;
         this.isClosable = isClosable;
         this.isFloatingAllowed = isFloatingAllowed;
+        this.scrollable = scrollable;
 
         // Style
 
@@ -148,8 +151,6 @@ public final class DockablePanel extends JPanel implements Dockable, Scrollable 
 
         add(wrapper, BorderLayout.CENTER);
 
-        setPreferredSize(content.getPreferredSize());
-
         addHierarchyListener(e -> {
             if ((e.getChangeFlags() & HierarchyEvent.PARENT_CHANGED) != 0) {
                 SwingUtilities.invokeLater(() -> stripDockingBorders(this));
@@ -222,6 +223,10 @@ public final class DockablePanel extends JPanel implements Dockable, Scrollable 
     @Override public boolean getScrollableTracksViewportHeight() {
         Container p = getParent();
         return p instanceof JViewport && p.getHeight() > getPreferredSize().height;
+    }
+    @Override
+    public boolean isWrappableInScrollpane() {
+        return ! scrollable;
     }
 
     public static Builder builder(

@@ -1890,6 +1890,23 @@ public final class Material implements Serializable {
     public static final Material WOOL_RED = LEGACY_MATERIALS[((BLK_WOOL) << 4) | (DATA_RED)];
     public static final Material WOOL_BLACK = LEGACY_MATERIALS[((BLK_WOOL) << 4) | (DATA_BLACK)];
 
+    public static final Material CONCRETE_WHITE = LEGACY_MATERIALS[((BLK_CONCRETE) << 4) | (DATA_WHITE)];
+    public static final Material CONCRETE_ORANGE = LEGACY_MATERIALS[((BLK_CONCRETE) << 4) | (DATA_ORANGE)];
+    public static final Material CONCRETE_MAGENTA = LEGACY_MATERIALS[((BLK_CONCRETE) << 4) | (DATA_MAGENTA)];
+    public static final Material CONCRETE_LIGHT_BLUE = LEGACY_MATERIALS[((BLK_CONCRETE) << 4) | (DATA_LIGHT_BLUE)];
+    public static final Material CONCRETE_YELLOW = LEGACY_MATERIALS[((BLK_CONCRETE) << 4) | (DATA_YELLOW)];
+    public static final Material CONCRETE_LIME = LEGACY_MATERIALS[((BLK_CONCRETE) << 4) | (DATA_LIME)];
+    public static final Material CONCRETE_PINK = LEGACY_MATERIALS[((BLK_CONCRETE) << 4) | (DATA_PINK)];
+    public static final Material CONCRETE_GREY = LEGACY_MATERIALS[((BLK_CONCRETE) << 4) | (DATA_GREY)];
+    public static final Material CONCRETE_LIGHT_GREY = LEGACY_MATERIALS[((BLK_CONCRETE) << 4) | (DATA_LIGHT_GREY)];
+    public static final Material CONCRETE_CYAN = LEGACY_MATERIALS[((BLK_CONCRETE) << 4) | (DATA_CYAN)];
+    public static final Material CONCRETE_PURPLE = LEGACY_MATERIALS[((BLK_CONCRETE) << 4) | (DATA_PURPLE)];
+    public static final Material CONCRETE_BLUE = LEGACY_MATERIALS[((BLK_CONCRETE) << 4) | (DATA_BLUE)];
+    public static final Material CONCRETE_BROWN = LEGACY_MATERIALS[((BLK_CONCRETE) << 4) | (DATA_BROWN)];
+    public static final Material CONCRETE_GREEN = LEGACY_MATERIALS[((BLK_CONCRETE) << 4) | (DATA_GREEN)];
+    public static final Material CONCRETE_RED = LEGACY_MATERIALS[((BLK_CONCRETE) << 4) | (DATA_RED)];
+    public static final Material CONCRETE_BLACK = LEGACY_MATERIALS[((BLK_CONCRETE) << 4) | (DATA_BLACK)];
+
     /**
      * All the colour wools, indexed by the {@code DATA_*} colour data constants (which correspond to the legacy data
      * values for the wool block).
