@@ -1924,7 +1924,7 @@ public final class App extends JFrame implements BrushControl,
             DockablePanel customTerrainDockable = DockablePanel.builder(this, createCustomTerrainPanel(),
                     "customTerrain", "Custom Terrain").build();
 
-            Docking.dock(customTerrainDockable, toolSettingsDockable, DockingRegion.CENTER);
+            Docking.dock(customTerrainDockable, canvasDockable, DockingRegion.WEST);
         }
 
         JToggleButton newButton = createTerrainButton(Terrain.getCustomTerrain(index));
@@ -2797,7 +2797,7 @@ public final class App extends JFrame implements BrushControl,
 
             DockablePanel customBrushDockable =
                     DockablePanel.builder(this, createCustomBrushPanel(entry.getKey(), entry.getValue()),
-                            entry.getKey(), "customBrushes." + entry.getKey()).expand().build();
+                            entry.getKey(), entry.getKey()).expand().build();
             Docking.dock(customBrushDockable, brushesDockable, DockingRegion.CENTER);
         }
 
@@ -3661,109 +3661,101 @@ public final class App extends JFrame implements BrushControl,
             terrainPanel.add(checkBoxSoloTerrain, constraints);
         }
 
-        JPanel buttonPanel = new JPanel(new GridLayout(0, 5));
         // Surface
-        buttonPanel.add(createTerrainButton(GRASS));
-        buttonPanel.add(createTerrainButton(PERMADIRT));
-        buttonPanel.add(createTerrainButton(SAND));
-        buttonPanel.add(createTerrainButton(GRASS_PATH));
-        buttonPanel.add(createTerrainButton(PODZOL));
+        addSection(terrainPanel, constraints, "Surface", false,
+                GRASS, PERMADIRT, SAND, GRASS_PATH, PODZOL,
+                BARE_GRASS, MOSS, MUD, GRAVEL, CLAY,
+                STONE_MIX, GRANITE, DIORITE, ANDESITE, CALCITE,
+                COBBLESTONE, MOSSY_COBBLESTONE, STONE, DEEPSLATE, ROCK,
+                TUFF, BEDROCK, MYCELIUM, PALE_MOSS);
 
-        buttonPanel.add(createTerrainButton(BARE_GRASS));
-        buttonPanel.add(createTerrainButton(MOSS));
-        buttonPanel.add(createTerrainButton(MUD));
-        buttonPanel.add(createTerrainButton(GRAVEL));
-        buttonPanel.add(createTerrainButton(CLAY));
+        // Desert
+        addSection(terrainPanel, constraints, "Desert", false,
+                DESERT, SANDSTONE, RED_SAND, RED_SANDSTONE, RED_DESERT,
+                MESA, HARDENED_CLAY, BEACHES
+        );
 
-        buttonPanel.add(createTerrainButton(STONE_MIX));
-        buttonPanel.add(createTerrainButton(GRANITE));
-        buttonPanel.add(createTerrainButton(DIORITE));
-        buttonPanel.add(createTerrainButton(ANDESITE));
-        buttonPanel.add(createTerrainButton(CALCITE));
+        // Liquid
+        addSection(terrainPanel, constraints, "Liquid", false,
+                WATER, LAVA, MAGMA);
 
-        buttonPanel.add(createTerrainButton(COBBLESTONE));
-        buttonPanel.add(createTerrainButton(MOSSY_COBBLESTONE));
-        buttonPanel.add(createTerrainButton(STONE));
-        buttonPanel.add(createTerrainButton(DEEPSLATE));
-        buttonPanel.add(createTerrainButton(ROCK));
-
-        buttonPanel.add(createTerrainButton(TUFF));
-        buttonPanel.add(createTerrainButton(BEDROCK));
-        buttonPanel.add(createTerrainButton(MYCELIUM));
-        buttonPanel.add(createTerrainButton(PALE_MOSS));
-        buttonPanel.add(Box.createGlue());
-
-        buttonPanel.add(createTerrainButton(OBSIDIAN));
-        buttonPanel.add(createTerrainButton(MAGMA));
-        buttonPanel.add(createTerrainButton(LAVA));
-        buttonPanel.add(Box.createGlue());
-        buttonPanel.add(Box.createGlue());
-
-        buttonPanel.add(createTerrainButton(DESERT));
-        buttonPanel.add(createTerrainButton(SANDSTONE));
-        buttonPanel.add(createTerrainButton(RED_SAND));
-        buttonPanel.add(createTerrainButton(RED_SANDSTONE));
-        buttonPanel.add(createTerrainButton(RED_DESERT));
-
-        buttonPanel.add(createTerrainButton(WHITE_STAINED_CLAY));
-        buttonPanel.add(createTerrainButton(ORANGE_STAINED_CLAY));
-        buttonPanel.add(createTerrainButton(MAGENTA_STAINED_CLAY));
-        buttonPanel.add(createTerrainButton(LIGHT_BLUE_STAINED_CLAY));
-        buttonPanel.add(createTerrainButton(YELLOW_STAINED_CLAY));
-
-        buttonPanel.add(createTerrainButton(LIME_STAINED_CLAY));
-        buttonPanel.add(createTerrainButton(PINK_STAINED_CLAY));
-        buttonPanel.add(createTerrainButton(GREY_STAINED_CLAY));
-        buttonPanel.add(createTerrainButton(LIGHT_GREY_STAINED_CLAY));
-        buttonPanel.add(createTerrainButton(CYAN_STAINED_CLAY));
-
-        buttonPanel.add(createTerrainButton(PURPLE_STAINED_CLAY));
-        buttonPanel.add(createTerrainButton(BLUE_STAINED_CLAY));
-        buttonPanel.add(createTerrainButton(BROWN_STAINED_CLAY));
-        buttonPanel.add(createTerrainButton(GREEN_STAINED_CLAY));
-        buttonPanel.add(createTerrainButton(RED_STAINED_CLAY));
-
-        buttonPanel.add(createTerrainButton(BLACK_STAINED_CLAY));
-        buttonPanel.add(createTerrainButton(HARDENED_CLAY));
-        buttonPanel.add(createTerrainButton(MESA));
-        buttonPanel.add(Box.createGlue());
-        buttonPanel.add(Box.createGlue());
-
-        buttonPanel.add(createTerrainButton(BEACHES));
-        buttonPanel.add(createTerrainButton(WATER));
-        buttonPanel.add(createTerrainButton(DEEP_SNOW));
-        buttonPanel.add(Box.createGlue());
-        buttonPanel.add(Box.createGlue());
+        // Terracotta
+        addSection(terrainPanel, constraints, "Terracotta", false,
+                HARDENED_CLAY, WHITE_STAINED_CLAY, ORANGE_STAINED_CLAY, MAGENTA_STAINED_CLAY, LIGHT_BLUE_STAINED_CLAY,
+                YELLOW_STAINED_CLAY, LIME_STAINED_CLAY, PINK_STAINED_CLAY, GREY_STAINED_CLAY, LIGHT_GREY_STAINED_CLAY,
+                CYAN_STAINED_CLAY, PURPLE_STAINED_CLAY, BLUE_STAINED_CLAY, BROWN_STAINED_CLAY, GREEN_STAINED_CLAY,
+                RED_STAINED_CLAY, BLACK_STAINED_CLAY);
 
         // Nether
-        buttonPanel.add(createTerrainButton(NETHERRACK));
-        buttonPanel.add(createTerrainButton(BASALT));
-        buttonPanel.add(createTerrainButton(BLACKSTONE));
-        buttonPanel.add(createTerrainButton(NETHERLIKE));
-        buttonPanel.add(Box.createGlue());
-
-        buttonPanel.add(createTerrainButton(SOUL_SAND));
-        buttonPanel.add(createTerrainButton(SOUL_SOIL));
-        buttonPanel.add(createTerrainButton(WARPED_NYLIUM));
-        buttonPanel.add(createTerrainButton(CRIMSON_NYLIUM));
-        buttonPanel.add(Box.createGlue());
+        addSection(terrainPanel, constraints, "Nether", false,
+                NETHERRACK, BASALT, BLACKSTONE, NETHERLIKE,
+                SOUL_SAND, SOUL_SOIL, WARPED_NYLIUM, CRIMSON_NYLIUM);
 
         // End
-        buttonPanel.add(createTerrainButton(END_STONE));
-        buttonPanel.add(Box.createGlue());
-        buttonPanel.add(Box.createGlue());
-        buttonPanel.add(Box.createGlue());
-        buttonPanel.add(Box.createGlue());
+        addSection(terrainPanel, constraints, "End", false,
+                END_STONE);
+
+        // Wool
+        addSection(terrainPanel, constraints, "Wool", false,
+                WHITE_WOOL, ORANGE_WOOL, MAGENTA_WOOL, LIGHT_BLUE_WOOL, YELLOW_WOOL,
+                LIME_WOOL, PINK_WOOL, GRAY_WOOL, LIGHT_GRAY_WOOL, CYAN_WOOL,
+                PURPLE_WOOL, BLUE_WOOL, BROWN_WOOL, GREEN_WOOL, RED_WOOL,
+                BLACK_WOOL);
+
+        // Concrete
+        addSection(terrainPanel, constraints, "Concrete", false,
+                WHITE_CONCRETE, ORANGE_CONCRETE, MAGENTA_CONCRETE, LIGHT_BLUE_CONCRETE, YELLOW_CONCRETE,
+                LIME_CONCRETE, PINK_CONCRETE, GRAY_CONCRETE, LIGHT_GRAY_CONCRETE, CYAN_CONCRETE,
+                PURPLE_CONCRETE, BLUE_CONCRETE, BROWN_CONCRETE, GREEN_CONCRETE, RED_CONCRETE,
+                BLACK_CONCRETE);
+
+        //buttonPanel.add(createTerrainButton(OBSIDIAN));
+        //buttonPanel.add(createTerrainButton(DEEP_SNOW));
 
         // Custom terrains
+        JPanel customPanel = new JPanel(new GridLayout(0, 5));
         JButton addCustomTerrainButton = new JButton(ACTION_SHOW_CUSTOM_TERRAIN_POPUP);
         addCustomTerrainButton.setMargin(App.BUTTON_INSETS);
-        buttonPanel.add(addCustomTerrainButton);
-        terrainPanel.add(buttonPanel, constraints);
+        customPanel.add(addCustomTerrainButton);
+        terrainPanel.add(customPanel, constraints);
 
         terrainPanel.putClientProperty(KEY_ICON, ICON_GRASS);
 
+        // Pushes the whole thing upwards
+        GridBagConstraints filler = new GridBagConstraints();
+        filler.gridwidth = GridBagConstraints.REMAINDER;
+        filler.weighty = 1.0;
+        terrainPanel.add(Box.createGlue(), filler);
+
         return terrainPanel;
+    }
+
+    private void addSection(JPanel parent, GridBagConstraints constraints, String title, boolean expanded, Terrain... terrains) {
+        JPanel content = new JPanel(new AutoColumnsLayout(1, 1));
+        for (Terrain terrain: terrains) {
+            content.add((terrain != null) ? createTerrainButton(terrain) : Box.createGlue());
+        }
+        content.setVisible(expanded);
+
+        // \u25BC = down arrow, \u25BA = right arrow
+        JButton header = new JButton((expanded ? "\u25BC " : "\u25BA ") + title);
+        header.setHorizontalAlignment(SwingConstants.LEFT);
+        header.setContentAreaFilled(false);
+        header.setFocusPainted(false);
+        header.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.GRAY));
+        header.addActionListener(e -> {
+            boolean show = ! content.isVisible();
+            content.setVisible(show);
+            header.setText((show ? "\u25BC " : "\u25BA ") + title);
+            parent.revalidate();
+            parent.repaint();
+        });
+
+        GridBagConstraints sectionConstraints = (GridBagConstraints) constraints.clone();
+        sectionConstraints.fill = GridBagConstraints.HORIZONTAL;
+        sectionConstraints.weightx = 1.0;
+        parent.add(header, sectionConstraints);
+        parent.add(content, sectionConstraints);
     }
     
     private JPanel createCustomTerrainPanel() {

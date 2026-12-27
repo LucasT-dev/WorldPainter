@@ -1046,6 +1046,7 @@ public final class Constants {
     public static final int BLK_RED_GLAZED_TERRACOTTA        = 249;
     public static final int BLK_BLACK_GLAZED_TERRACOTTA      = 250;
 
+    public static final int BLK_CONCRETE = 251;
     public static final int BLK_CEMENT = 252;
 
     public static final int BLK_STRUCTURE_BLOCK = 255;

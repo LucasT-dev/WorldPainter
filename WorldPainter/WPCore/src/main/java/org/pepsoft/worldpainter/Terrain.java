@@ -2842,7 +2842,45 @@ public enum Terrain {
         private static final long CLAY_SEED_OFFSET = 161603308;
     },
     MOSS("Moss", MOSS_BLOCK, MOSS_BLOCK, "moss", BIOME_PLAINS),
-    PALE_MOSS("Pale Moss", PALE_MOSS_BLOCK, PALE_MOSS_BLOCK, "pale moss", BIOME_PLAINS);
+    PALE_MOSS("Pale Moss", PALE_MOSS_BLOCK, PALE_MOSS_BLOCK, "pale moss", BIOME_PLAINS),
+
+
+    WHITE_WOOL("White wool", WOOL_WHITE, WOOL_WHITE, "white wool", BIOME_PLAINS),
+    ORANGE_WOOL("Orange wool", WOOL_ORANGE, WOOL_ORANGE, "orange wool", BIOME_PLAINS),
+    MAGENTA_WOOL("Magenta wool", WOOL_MAGENTA, WOOL_MAGENTA, "magenta wool", BIOME_PLAINS),
+    LIGHT_BLUE_WOOL("Light blue wool", WOOL_LIGHT_BLUE, WOOL_LIGHT_BLUE, "light blue wool", BIOME_PLAINS),
+    YELLOW_WOOL("Yellow wool", WOOL_YELLOW, WOOL_YELLOW, "yellow wool", BIOME_PLAINS),
+    LIME_WOOL("Lime wool", WOOL_LIME, WOOL_LIME, "lime wool", BIOME_PLAINS),
+    PINK_WOOL("Pink wool", WOOL_PINK, WOOL_PINK, "pink wool", BIOME_PLAINS),
+    GRAY_WOOL("Gray wool", WOOL_GREY, WOOL_GREY, "gray wool", BIOME_PLAINS),
+    LIGHT_GRAY_WOOL("Light gray wool", WOOL_LIGHT_GREY, WOOL_LIGHT_GREY, "light gray wool", BIOME_PLAINS),
+    CYAN_WOOL("Cyan wool", WOOL_CYAN, WOOL_CYAN, "cyan wool", BIOME_PLAINS),
+    PURPLE_WOOL("Purple wool", WOOL_PURPLE, WOOL_PURPLE, "purple wool", BIOME_PLAINS),
+    BLUE_WOOL("Blue wool", WOOL_BLUE, WOOL_BLUE, "blue wool", BIOME_PLAINS),
+    BROWN_WOOL("Brown wool", WOOL_BROWN, WOOL_BROWN, "brown wool", BIOME_PLAINS),
+    GREEN_WOOL("Green wool", WOOL_GREEN, WOOL_GREEN, "green wool", BIOME_PLAINS),
+    RED_WOOL("Red wool", WOOL_RED, WOOL_RED, "red wool", BIOME_PLAINS),
+    BLACK_WOOL("Black wool", WOOL_BLACK, WOOL_BLACK, "black wool", BIOME_PLAINS),
+
+
+    WHITE_CONCRETE("White concrete", CONCRETE_WHITE, CONCRETE_WHITE, "white concrete", BIOME_PLAINS),
+    ORANGE_CONCRETE("Orange concrete", CONCRETE_ORANGE, CONCRETE_ORANGE, "orange concrete", BIOME_PLAINS),
+    MAGENTA_CONCRETE("Magenta concrete", CONCRETE_MAGENTA, CONCRETE_MAGENTA, "magenta concrete", BIOME_PLAINS),
+    LIGHT_BLUE_CONCRETE("Light blue concrete", CONCRETE_LIGHT_BLUE, CONCRETE_LIGHT_BLUE, "light blue concrete", BIOME_PLAINS),
+    YELLOW_CONCRETE("Yellow concrete", CONCRETE_YELLOW, CONCRETE_YELLOW, "yellow concrete", BIOME_PLAINS),
+    LIME_CONCRETE("Lime concrete", CONCRETE_LIME, CONCRETE_LIME, "lime concrete", BIOME_PLAINS),
+    PINK_CONCRETE("Pink concrete", CONCRETE_PINK, CONCRETE_PINK, "pink concrete", BIOME_PLAINS),
+    GRAY_CONCRETE("Gray concrete", CONCRETE_GREY, CONCRETE_GREY, "gray concrete", BIOME_PLAINS),
+    LIGHT_GRAY_CONCRETE("Light gray concrete", CONCRETE_LIGHT_GREY, CONCRETE_LIGHT_GREY, "light gray concrete", BIOME_PLAINS),
+    CYAN_CONCRETE("Cyan concrete", CONCRETE_CYAN, CONCRETE_CYAN, "cyan concrete", BIOME_PLAINS),
+    PURPLE_CONCRETE("Purple concrete", CONCRETE_PURPLE, CONCRETE_PURPLE, "purple concrete", BIOME_PLAINS),
+    BLUE_CONCRETE("Blue concrete", CONCRETE_BLUE, CONCRETE_BLUE, "blue concrete", BIOME_PLAINS),
+    BROWN_CONCRETE("Brown concrete", CONCRETE_BROWN, CONCRETE_BROWN, "brown concrete", BIOME_PLAINS),
+    GREEN_CONCRETE("Green concrete", CONCRETE_GREEN, CONCRETE_GREEN, "green concrete", BIOME_PLAINS),
+    RED_CONCRETE("Red concrete", CONCRETE_RED, CONCRETE_RED, "red concrete", BIOME_PLAINS),
+    BLACK_CONCRETE("Black concrete", CONCRETE_BLACK, CONCRETE_BLACK, "black concrete", BIOME_PLAINS);
+
+
 
     Terrain(String name, String description, int defaultBiome) {
         this(name, Material.STONE, Material.STONE, description, defaultBiome);
