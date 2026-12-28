@@ -52,13 +52,13 @@
         <dependency>
             <groupId>io.github.andrewauclair</groupId>
             <artifactId>modern-docking-api</artifactId>
-            <version>1.4.9</version>
+            <version>${modern-docking-api.version}</version>
         </dependency>
 
         <dependency>
             <groupId>io.github.andrewauclair</groupId>
             <artifactId>modern-docking-single-app</artifactId>
-            <version>1.4.9</version>
+            <version>${modern-docking-single-app.version}</version>
         </dependency>
 
         <dependency>

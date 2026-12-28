@@ -104,6 +104,35 @@
         </pluginManagement>
     </build>
 
+    <dependencyManagement>
+        <dependencies>
+            <!-- Fix nashorn-core dependency vulnerability -->
+            <dependency>
+                <groupId>org.ow2.asm</groupId>
+                <artifactId>asm-bom</artifactId>
+                <version>9.11.1</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Fix WPcore-Utils dependency vulnerability -->
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>2.23.1</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- Fix WPcore-Utils dependency vulnerability -->
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>33.8.0-jre</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -116,17 +145,19 @@
         <jetbrains.annotations.version>24.0.1</jetbrains.annotations.version>
         <vecmath.version>1.3.1</vecmath.version>
         <imageio-tiff.version>3.8.2</imageio-tiff.version>
-        <slf4j.version>1.7.36</slf4j.version>
-        <nashorn-core.version>15.4</nashorn-core.version>
+        <slf4j.version>2.0.20</slf4j.version>
+        <nashorn-core.version>15.7</nashorn-core.version>
         <dynmap-core.version>3.6</dynmap-core.version>
-        <snakeyaml.version>2.0</snakeyaml.version>
+        <snakeyaml.version>2.7</snakeyaml.version>
         <json-simple.version>1.1.1</json-simple.version>
 
         <!-- GUI dependencies -->
         <jpen.version>2-150301</jpen.version>
         <laf-dark.version>201403101706</laf-dark.version>
-        <logback.version>1.2.11</logback.version>
-        <log4j-to-slf4j.version>2.17.2</log4j-to-slf4j.version>
+        <logback.version>1.6.10</logback.version>
+        <log4j-to-slf4j.version>2.26.1</log4j-to-slf4j.version>
+        <modern-docking-api.version>1.4.10</modern-docking-api.version>
+        <modern-docking-single-app.version>1.4.10</modern-docking-single-app.version>
 
         <!-- Test dependencies -->
         <junit.version>4.13.2</junit.version>
@@ -135,13 +166,13 @@
         <lombok.version>1.18.22</lombok.version>
 
         <!-- Maven plugin versions -->
-        <maven-enforcer-plugin.version>3.3.0</maven-enforcer-plugin.version>
-        <maven-failsafe-plugin.version>3.0.0-M6</maven-failsafe-plugin.version>
+        <maven-enforcer-plugin.version>3.8.0</maven-enforcer-plugin.version>
+        <maven-failsafe-plugin.version>3.7.0</maven-failsafe-plugin.version>
         <maven-javadoc-plugin.version>3.0.1</maven-javadoc-plugin.version>
         <maven-source-plugin.version>3.0.1</maven-source-plugin.version>
         <maven-gpg-plugin.version>1.6</maven-gpg-plugin.version>
         <buildnumber-maven-plugin.version>1.3</buildnumber-maven-plugin.version>
-        <exec-maven-plugin.version>1.3.2</exec-maven-plugin.version>
+        <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
         <maven-toolchains-plugin.version>1.1</maven-toolchains-plugin.version>
         <maven-jar-plugin.version>3.1.0</maven-jar-plugin.version>
     </properties>
