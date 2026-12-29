@@ -1,5 +1,6 @@
 package org.pepsoft.worldpainter;
 
+import lombok.Getter;
 import org.pepsoft.minecraft.Material;
 import org.pepsoft.util.IconUtils;
 import org.pepsoft.util.PerlinNoise;
@@ -33,7 +34,7 @@ public final class MixedMaterial implements Serializable, Comparable<MixedMateri
      *     {@code null} for no default colour.
      */
     public MixedMaterial(final String name, final Row row, final int biome, final Integer colour) {
-        this(name, new Row[] {row}, biome, Mode.SIMPLE, 1.0f, colour, null, 0, 0, false);
+        this(name, new Row[] {row}, biome, Mode.SIMPLE, 1.0f, colour, null, 0, 0, false, 1.0);
     }
     
     /**
@@ -48,7 +49,7 @@ public final class MixedMaterial implements Serializable, Comparable<MixedMateri
      *     {@code null} for no default colour.
      */
     public MixedMaterial(final String name, final Row[] rows, final int biome, final Integer colour) {
-        this(name, rows, biome, Mode.NOISE, 1.0f, colour, null, 0, 0, false);
+        this(name, rows, biome, Mode.NOISE, 1.0f, colour, null, 0, 0, false, 1.0);
     }
 
     /**
@@ -64,7 +65,7 @@ public final class MixedMaterial implements Serializable, Comparable<MixedMateri
      * @param scale The scale of the blobs. {@code 1.0f} for default size.
      */
     public MixedMaterial(final String name, final Row[] rows, final int biome, final Integer colour, final float scale) {
-        this(name, rows, biome, Mode.BLOBS, scale, colour, null, 0, 0, false);
+        this(name, rows, biome, Mode.BLOBS, scale, colour, null, 0, 0, false, 1.0);
     }
 
     /**
@@ -86,10 +87,10 @@ public final class MixedMaterial implements Serializable, Comparable<MixedMateri
      * @param repeat Whether the layers should repeat vertically.
      */
     public MixedMaterial(final String name, final Row[] rows, final int biome, final Integer colour, final NoiseSettings variation, final double layerXSlope, final double layerYSlope, final boolean repeat) {
-        this(name, rows, biome, Mode.LAYERED, 1.0f, colour, variation, layerXSlope, layerYSlope, repeat);
+        this(name, rows, biome, Mode.LAYERED, 1.0f, colour, variation, layerXSlope, layerYSlope, repeat, 1.0);
     }
     
-    MixedMaterial(final String name, final Row[] rows, final int biome, final Mode mode, final float scale, final Integer colour, final NoiseSettings variation, final double layerXSlope, final double layerYSlope, final boolean repeat) {
+    MixedMaterial(final String name, final Row[] rows, final int biome, final Mode mode, final float scale, final Integer colour, final NoiseSettings variation, final double layerXSlope, final double layerYSlope, final boolean repeat, final double joint) {
         this.name = name;
         this.rows = rows;
         this.biome = biome;
@@ -100,6 +101,7 @@ public final class MixedMaterial implements Serializable, Comparable<MixedMateri
         this.layerXSlope = layerXSlope;
         this.layerYSlope = layerYSlope;
         this.repeat = repeat;
+        this.joint = joint;
         init();
     }
 
@@ -172,6 +174,11 @@ public final class MixedMaterial implements Serializable, Comparable<MixedMateri
                 return simpleMaterial;
             case NOISE:
                 return materials[random.nextInt(totalCount)];
+
+            case VORONOI:
+
+                return getVoronoiMaterial(seed, x, y, z);
+
             case BLOBS:
                 double xx = x / Constants.TINY_BLOBS, yy = y / Constants.TINY_BLOBS, zz = z / Constants.TINY_BLOBS;
                 if (seed + 1 != noiseGenerators[0].getSeed()) {
@@ -224,6 +231,9 @@ public final class MixedMaterial implements Serializable, Comparable<MixedMateri
                 return simpleMaterial;
             case NOISE:
                 return materials[random.nextInt(totalCount)];
+            case VORONOI:
+                return getVoronoiMaterial(seed, x, y, z);
+
             case BLOBS:
                 double xx = x / Constants.TINY_BLOBS, yy = y / Constants.TINY_BLOBS, zz = z / Constants.TINY_BLOBS;
                 if (seed + 1 != noiseGenerators[0].getSeed()) {
@@ -286,6 +296,52 @@ public final class MixedMaterial implements Serializable, Comparable<MixedMateri
         return rows;
     }
 
+    private Material getVoronoiMaterial(long seed, int x, int y, float z) {
+        double taille = 8.0 * scale;   // largeur d'une case, en blocs
+
+        // position du bloc, mesurée en cases
+        double px = x / taille, py = y / taille, pz = z / taille;
+        int cx = (int) Math.floor(px), cy = (int) Math.floor(py), cz = (int) Math.floor(pz);
+
+        double d1 = Double.MAX_VALUE, d2 = Double.MAX_VALUE;   // graine la plus proche
+
+        int debut = rows[0].occurrence + rows[1].occurrence;
+        Material pave = rows[1].material;
+
+        for (int i = cx - 1; i <= cx + 1; i++) {
+            for (int j = cy - 1; j <= cy + 1; j++) {
+                for (int k = cz - 1; k <= cz + 1; k++) {
+
+                    Random r = new Random(seed + i * 341873128712L + j * 132897987541L + k * 42317861L);
+
+                    double dx = i + r.nextDouble() - px;
+                    double dy = j + r.nextDouble() - py;
+                    double dz = k + r.nextDouble() - pz;
+
+                    double distance = dx * dx + dy * dy + dz * dz;
+
+                    if (distance < d1) {
+                        d2 = d1;
+                        d1 = distance;
+                        if (rows.length > 2) {
+                            pave = materials[debut + r.nextInt(materials.length - debut)];
+                        }                    } else if (distance < d2) {
+                        d2 = distance;
+                    }
+                }
+            }
+        }
+        double ecart = (Math.sqrt(d2) - Math.sqrt(d1)) * taille;
+        double largeurBord = 2.0;
+
+        if (ecart < joint) {
+            return rows[0].material;               // joint
+        } else if (ecart < joint + largeurBord) {
+            return rows[1].material;               // contour du pavé
+        }
+        return pave;                               // intérieur
+    }
+
     /**
      * Get the height of the pattern, or -1 if this does not apply because there
      * is no pattern.
@@ -296,7 +352,7 @@ public final class MixedMaterial implements Serializable, Comparable<MixedMateri
         return patternHeight;
     }
 
-    void edit(final String name, final Row[] rows, final int biome, final Mode mode, final float scale, final Integer colour, final NoiseSettings variation, final double layerXSlope, final double layerYSlope, final boolean repeat) {
+    void edit(final String name, final Row[] rows, final int biome, final Mode mode, final float scale, final Integer colour, final NoiseSettings variation, final double layerXSlope, final double layerYSlope, final boolean repeat, final double joint) {
         this.name = name;
         this.rows = rows;
         this.biome = biome;
@@ -307,6 +363,7 @@ public final class MixedMaterial implements Serializable, Comparable<MixedMateri
         this.layerXSlope = layerXSlope;
         this.layerYSlope = layerYSlope;
         this.repeat = repeat;
+        this.joint = joint;
         init();
     }
 
@@ -342,7 +399,7 @@ public final class MixedMaterial implements Serializable, Comparable<MixedMateri
 
     @Override
     public MixedMaterial clone() {
-        return new MixedMaterial(name.startsWith("Copy of ") ? name : "Copy of " + name, rows, biome, mode, scale, colour, (variation != null) ? variation.clone() : null, layerXSlope, layerYSlope, repeat);
+        return new MixedMaterial(name.startsWith("Copy of ") ? name : "Copy of " + name, rows, biome, mode, scale, colour, (variation != null) ? variation.clone() : null, layerXSlope, layerYSlope, repeat, joint);
     }
 
     /**
@@ -467,6 +524,20 @@ public final class MixedMaterial implements Serializable, Comparable<MixedMateri
                 }
                 random = new Random();
                 break;
+
+            case VORONOI:
+                if (rows.length < 2) {
+                    throw new IllegalArgumentException("Multiple rows required for VORONOI mode");
+                }
+                materials = new Material[totalCount];
+                index = 0;   // sans "int" : la variable est déjà déclarée dans NOISE
+                for (Row row: rows) {
+                    for (int i = 0; i < row.occurrence; i++) {
+                        materials[index++] = row.material;
+                    }
+                }
+                break;
+
             case BLOBS:
                 if (rows.length < 2) {
                     throw new IllegalArgumentException("Multiple rows required for BLOBS mode");
@@ -525,6 +596,9 @@ public final class MixedMaterial implements Serializable, Comparable<MixedMateri
     private transient NoiseHeightMap layerNoiseheightMap;
     private transient int layerNoiseOffset, patternHeight, totalCount;
 
+    @Getter
+    private double joint;
+
     public static class Row implements Serializable {
         public Row(Material material, int count, float scale) {
             this.material = material;
@@ -578,7 +652,7 @@ public final class MixedMaterial implements Serializable, Comparable<MixedMateri
         private static final long serialVersionUID = 1L;
     }
     
-    public enum Mode {SIMPLE, BLOBS, NOISE, LAYERED}
+    public enum Mode {SIMPLE, BLOBS, NOISE, LAYERED, VORONOI}
 
     private static final BufferedImage UNKNOWN_ICON = IconUtils.loadScaledImage("org/pepsoft/worldpainter/icons/unknown_pattern.png");
     private static final long NOISE_SEED_OFFSET = 55904327L;
