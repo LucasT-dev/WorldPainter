@@ -80,7 +80,7 @@ public class MixedMaterialManager {
      * @return The actual material to use instead of the specified one.
      */
     public synchronized MixedMaterial registerAsNew(MixedMaterial material) {
-        material = new MixedMaterial(material.getName(), material.getRows(), material.getBiome(), material.getMode(), material.getScale(), material.getColour(), material.getVariation(), material.getLayerXSlope(), material.getLayerYSlope(), material.isRepeat());
+        material = new MixedMaterial(material.getName(), material.getRows(), material.getBiome(), material.getMode(), material.getScale(), material.getColour(), material.getVariation(), material.getLayerXSlope(), material.getLayerYSlope(), material.isRepeat(), material.getJoint());
         materialsById.put(material.getId(), material);
         return material;
     }
