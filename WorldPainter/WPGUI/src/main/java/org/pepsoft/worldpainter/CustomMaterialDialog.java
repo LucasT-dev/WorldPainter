@@ -178,7 +178,8 @@ public class CustomMaterialDialog extends WorldPainterDialog implements Property
                     null,
                     0.0,
                     0.0,
-                    false);
+                    false,
+                    1.0);
                 break;
             case 1:
                 // Complex
@@ -194,7 +195,8 @@ public class CustomMaterialDialog extends WorldPainterDialog implements Property
                             null,
                             0.0,
                             0.0,
-                            false);
+                            false,
+                            1.0);
                 } else if (radioButtonNoise.isSelected()) {
                     material.edit(
                             fieldName.getText(),
@@ -206,7 +208,8 @@ public class CustomMaterialDialog extends WorldPainterDialog implements Property
                             null,
                             0.0,
                             0.0,
-                            false);
+                            false,
+                            1.0);
                 } else if (radioButtonBlobs.isSelected()) {
                     material.edit(
                             fieldName.getText(),
@@ -218,7 +221,22 @@ public class CustomMaterialDialog extends WorldPainterDialog implements Property
                             null,
                             0.0,
                             0.0,
-                            false);
+                            false,
+                            1.0);
+
+                } else if (radioButtonVoronoi.isSelected()) {
+                    material.edit(
+                            fieldName.getText(),
+                            rows,
+                            biome,
+                            MixedMaterial.Mode.VORONOI,
+                            ((Integer) spinnerScale.getValue()) / 100.0f,
+                            checkBoxColour.isSelected() ? selectedColour : null,
+                            null,
+                            0.0,
+                            0.0,
+                            false,
+                            ((Number) spinnerJoint.getValue()).floatValue());
                 } else {
                     NoiseSettings variation = noiseSettingsEditorLayeredVariation.getNoiseSettings();
                     boolean repeat = checkBoxLayeredRepeat.isSelected();
@@ -232,8 +250,10 @@ public class CustomMaterialDialog extends WorldPainterDialog implements Property
                             (variation.getRange() != 0) ? variation : null,
                             repeat ? Math.tan((-(Integer) spinnerLayeredXAngle.getValue()) / DEGREES_TO_RADIANS) : 0.0,
                             repeat ? Math.tan((-(Integer) spinnerLayeredYAngle.getValue()) / DEGREES_TO_RADIANS) : 0.0,
-                            repeat);
+                            repeat,
+                            1.0);
                 }
+
                 break;
         }
     }
@@ -263,6 +283,20 @@ public class CustomMaterialDialog extends WorldPainterDialog implements Property
                             rows,
                             biome,
                             checkBoxColour.isSelected() ? selectedColour : null);
+                } else if (radioButtonVoronoi.isSelected()) {
+                    return new MixedMaterial(
+                            fieldName.getText(),
+                            rows,
+                            biome,
+                            MixedMaterial.Mode.VORONOI,
+                            ((Integer) spinnerScale.getValue()) / 100.0f,
+                            checkBoxColour.isSelected() ? selectedColour : null,
+                            null,
+                            0.0,
+                            0.0,
+                            false,
+                            ((Number) spinnerJoint.getValue()).floatValue()
+                            );
                 } else if (radioButtonBlobs.isSelected()) {
                     return new MixedMaterial(
                             fieldName.getText(),
@@ -310,6 +344,12 @@ public class CustomMaterialDialog extends WorldPainterDialog implements Property
                 case NOISE:
                     jTabbedPane1.setSelectedIndex(1);
                     radioButtonNoise.setSelected(true);
+                    break;
+                case VORONOI:
+                    jTabbedPane1.setSelectedIndex(1);
+                    radioButtonVoronoi.setSelected(true);
+                    spinnerScale.setValue(Math.round(mixedMaterial.getScale() * 100));
+                    spinnerJoint.setValue(mixedMaterial.getJoint());
                     break;
                 case BLOBS:
                     jTabbedPane1.setSelectedIndex(1);
@@ -375,13 +415,16 @@ public class CustomMaterialDialog extends WorldPainterDialog implements Property
                 boolean countValid = (Integer) tableModel.getValueAt(0, COLUMN_COUNT) >= 0;
                 buttonOK.setEnabled(nameSet && countValid);
                 buttonRemoveMaterial.setEnabled((tableModel.getRowCount() > 1) && (tableMaterialRows.getSelectedRows().length > 0));
-                spinnerScale.setEnabled(radioButtonBlobs.isSelected());
+                spinnerScale.setEnabled(radioButtonBlobs.isSelected() || radioButtonVoronoi.isSelected());
+                spinnerJoint.setEnabled(radioButtonVoronoi.isSelected());
                 checkBoxLayeredRepeat.setEnabled(radioButtonLayered.isSelected());
                 noiseSettingsEditorLayeredVariation.setEnabled(radioButtonLayered.isSelected());
                 spinnerLayeredXAngle.setEnabled(radioButtonLayered.isSelected() && checkBoxLayeredRepeat.isSelected());
                 spinnerLayeredYAngle.setEnabled(radioButtonLayered.isSelected() && checkBoxLayeredRepeat.isSelected());
                 if (radioButtonNoise.isSelected()) {
                     tableModel.setMode(MixedMaterial.Mode.NOISE);
+                } else if (radioButtonVoronoi.isSelected()) {
+                    tableModel.setMode(MixedMaterial.Mode.VORONOI);
                 } else if (radioButtonBlobs.isSelected()) {
                     tableModel.setMode(MixedMaterial.Mode.BLOBS);
                 } else {
@@ -527,6 +570,7 @@ public class CustomMaterialDialog extends WorldPainterDialog implements Property
         materialEditor1 = new org.pepsoft.worldpainter.MaterialSelector();
         jPanel2 = new javax.swing.JPanel();
         spinnerScale = new javax.swing.JSpinner();
+        spinnerJoint = new javax.swing.JSpinner();
         buttonAddMaterial = new javax.swing.JButton();
         buttonRemoveMaterial = new javax.swing.JButton();
         jLabel6 = new javax.swing.JLabel();
@@ -539,9 +583,11 @@ public class CustomMaterialDialog extends WorldPainterDialog implements Property
         noiseSettingsEditorLayeredVariation = new org.pepsoft.worldpainter.NoiseSettingsEditor();
         radioButtonLayered = new javax.swing.JRadioButton();
         radioButtonNoise = new javax.swing.JRadioButton();
+        radioButtonVoronoi = new javax.swing.JRadioButton();
         spinnerLayeredYAngle = new javax.swing.JSpinner();
         radioButtonBlobs = new javax.swing.JRadioButton();
         jLabel1 = new javax.swing.JLabel();
+        jLabel10 = new javax.swing.JLabel();
         checkBoxLayeredRepeat = new javax.swing.JCheckBox();
 
         jLabel8.setText("jLabel8");
@@ -723,6 +769,24 @@ public class CustomMaterialDialog extends WorldPainterDialog implements Property
             }
         });
 
+        buttonGroup1.add(radioButtonVoronoi);
+        radioButtonVoronoi.setSelected(true);
+
+        jLabel10.setText("Joint:");
+
+        spinnerJoint = new javax.swing.JSpinner(
+                new javax.swing.SpinnerNumberModel(1.0, 0.5, 100.0, 0.5));
+        spinnerJoint.addChangeListener(e -> schedulePreviewUpdate());
+
+        radioButtonVoronoi.setText("Voronoi");
+        radioButtonVoronoi.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                radioButtonVoronoiActionPerformed(evt);
+            }
+        });
+
+
+
         spinnerLayeredYAngle.setModel(new javax.swing.SpinnerNumberModel(0, -89, 89, 1));
         spinnerLayeredYAngle.setEnabled(false);
 
@@ -757,6 +821,12 @@ public class CustomMaterialDialog extends WorldPainterDialog implements Property
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(radioButtonNoise)
+                            .addGroup(jPanel2Layout.createSequentialGroup()
+                                    .addComponent(radioButtonVoronoi)
+                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                    .addComponent(jLabel10)
+                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                    .addComponent(spinnerJoint, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addComponent(jLabel1)
                             .addGroup(jPanel2Layout.createSequentialGroup()
                                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -799,6 +869,13 @@ public class CustomMaterialDialog extends WorldPainterDialog implements Property
                     .addComponent(radioButtonBlobs)
                     .addComponent(jLabel3)
                     .addComponent(spinnerScale, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(radioButtonVoronoi)
+                        .addComponent(jLabel10)
+                        .addComponent(spinnerJoint, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+
                 .addGap(6, 6, 6)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(radioButtonLayered)
@@ -913,6 +990,12 @@ public class CustomMaterialDialog extends WorldPainterDialog implements Property
         schedulePreviewUpdate();
     }//GEN-LAST:event_radioButtonNoiseActionPerformed
 
+    private void radioButtonVoronoiActionPerformed(java.awt.event.ActionEvent evt) {
+        setControlStates();
+        configureTable();
+        schedulePreviewUpdate();
+    }
+
     private void radioButtonBlobsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_radioButtonBlobsActionPerformed
         setControlStates();
         configureTable();
@@ -999,6 +1082,7 @@ public class CustomMaterialDialog extends WorldPainterDialog implements Property
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
+    private javax.swing.JLabel jLabel10;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
@@ -1011,9 +1095,11 @@ public class CustomMaterialDialog extends WorldPainterDialog implements Property
     private javax.swing.JRadioButton radioButtonBlobs;
     private javax.swing.JRadioButton radioButtonLayered;
     private javax.swing.JRadioButton radioButtonNoise;
+    private javax.swing.JRadioButton radioButtonVoronoi;
     private javax.swing.JSpinner spinnerLayeredXAngle;
     private javax.swing.JSpinner spinnerLayeredYAngle;
     private javax.swing.JSpinner spinnerScale;
+    private javax.swing.JSpinner spinnerJoint;
     private javax.swing.JTable tableMaterialRows;
     // End of variables declaration//GEN-END:variables
 
