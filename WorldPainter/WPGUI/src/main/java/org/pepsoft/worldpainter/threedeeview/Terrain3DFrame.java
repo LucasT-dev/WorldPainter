@@ -8,6 +8,7 @@ import javafx.embed.swing.SwingFXUtils;
 import javafx.geometry.Bounds;
 import javafx.geometry.Point3D;
 import javafx.scene.*;
+import javafx.scene.image.WritableImage;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
@@ -28,9 +29,11 @@ import org.pepsoft.worldpainter.biomeschemes.CustomBiomeManager;
 import org.pepsoft.worldpainter.layers.Layer;
 import org.pepsoft.worldpainter.layers.FloodWithLava;
 
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.io.File;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.*;
@@ -63,6 +66,8 @@ public class Terrain3DFrame extends JFrame
             IconUtils.loadScaledIcon("org/pepsoft/worldpainter/icons/water_lava.png");
     private static final Icon ICON_TOPOLOGY =
             IconUtils.loadScaledIcon("org/pepsoft/worldpainter/icons/contours.png");
+    private static final Icon ICON_SCREENSHOT =
+            IconUtils.loadScaledIcon("org/pepsoft/worldpainter/icons/screenshot.png");
     private static final Icon ICON_SUN =
             IconUtils.loadScaledIcon("org/pepsoft/worldpainter/icons/sun.png");
     private static final Icon ICON_COMPASS =
@@ -297,9 +302,14 @@ public class Terrain3DFrame extends JFrame
         });
         toolbar.add(lightingButton);
 
-
         toolbar.add(createSceneColorSelector());
 
+        final JButton captureButton = new JButton();
+        captureButton.setIcon(ICON_SCREENSHOT);
+        captureButton.setToolTipText("Save an image of the 3D view");
+        captureButton.addActionListener(event -> captureScene());
+
+        toolbar.add(captureButton);
 
         toolbar.addSeparator(new java.awt.Dimension(8, 1));
 
@@ -416,6 +426,54 @@ public class Terrain3DFrame extends JFrame
 
 
         return selector;
+    }
+
+    private void captureScene() {
+        if (scene == null) {
+            return;
+        }
+
+        final FileDialog dialog = new FileDialog(this, "Enregistrer la capture", FileDialog.SAVE);
+        dialog.setFile("terrain-3d.png");
+        dialog.setFilenameFilter((dir, name) -> name.toLowerCase().endsWith(".png"));
+        dialog.setVisible(true);
+
+        final String filename = dialog.getFile();
+        if (filename == null) {
+            return;
+        }
+
+        File file = new File(dialog.getDirectory(), filename);
+        if (!file.getName().toLowerCase().endsWith(".png")) {
+            file = new File(file.getParentFile(), file.getName() + ".png");
+        }
+
+        final File outputFile = file;
+
+        Platform.runLater(() -> {
+            try {
+                final int width = (int) scene.getWidth();
+                final int height = (int) scene.getHeight();
+
+                final WritableImage image = new WritableImage(width, height);
+                scene.snapshot(image);
+
+                final BufferedImage bufferedImage = SwingFXUtils.fromFXImage(image, null);
+                ImageIO.write(bufferedImage, "png", outputFile);
+
+            } catch (Exception e) {
+                e.printStackTrace();
+
+                SwingUtilities.invokeLater(() ->
+                        JOptionPane.showMessageDialog(
+                                this,
+                                "Impossible d'enregistrer la capture : " + e.getMessage(),
+                                "Erreur de capture",
+                                JOptionPane.ERROR_MESSAGE
+                        )
+                );
+            }
+        });
     }
 
     // ---------------------------------------------------------------------
@@ -938,12 +996,12 @@ public class Terrain3DFrame extends JFrame
                             java.util.Locale.ROOT,
                             """
                                     FPS: %.1f
-                                    Mémoire Java: %.0f / %.0f Mo (%.1f%%)
-                                    Tiles chargées: %d
-                                    Tiles en attente: %d
-                                    Triangles terrain: %,d
-                                    Triangles fluides: %,d
-                                    Triangles total: %,d
+                                    Java memory: %.0f / %.0f Mo (%.1f%%)
+                                    Tiles loaded: %d
+                                    Tiles pending: %d
+                                    Terrain triangles: %,d
+                                    Fluide triangles : %,d
+                                    Total triangles: %,d
                                     """,
                             currentFps,
                             used / 1048576.0,
