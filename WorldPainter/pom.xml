@@ -158,6 +158,7 @@
         <log4j-to-slf4j.version>2.26.1</log4j-to-slf4j.version>
         <modern-docking-api.version>1.4.10</modern-docking-api.version>
         <modern-docking-single-app.version>1.4.10</modern-docking-single-app.version>
+        <javafx-swing.version>17.0.18</javafx-swing.version>
 
         <!-- Test dependencies -->
         <junit.version>4.13.2</junit.version>

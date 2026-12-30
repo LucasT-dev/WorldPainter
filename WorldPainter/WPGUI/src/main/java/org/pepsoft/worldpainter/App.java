@@ -60,6 +60,7 @@ import org.pepsoft.worldpainter.plugins.PlatformManager;
 import org.pepsoft.worldpainter.ramps.ColourGradient;
 import org.pepsoft.worldpainter.ramps.DefaultColourRamp;
 import org.pepsoft.worldpainter.selection.*;
+import org.pepsoft.worldpainter.threedeeview.Terrain3DFrame;
 import org.pepsoft.worldpainter.threedeeview.ThreeDeeFrame;
 import org.pepsoft.worldpainter.tools.BiomesViewerFrame;
 import org.pepsoft.worldpainter.tools.Eyedropper.PaintType;
@@ -4409,6 +4410,17 @@ public final class App extends JFrame implements BrushControl,
                 threeDeeFrame.setVisible(true);
             }
         });
+        menu.add(menuItem);
+
+        menuItem = new JMenuItem("Show 3D view...");
+        menuItem.addActionListener(e -> {
+            Terrain3DFrame frame = new Terrain3DFrame(dimension, view.getColourScheme(),
+                    customBiomeManager, view.getViewCentreInWorldCoords());
+            frame.setLocationRelativeTo(App.this);
+            frame.setVisible(true);
+        });
+        menu.add(menuItem);
+
         menuItem.setMnemonic('3');
         menuItem.setAccelerator(getKeyStroke(VK_3, PLATFORM_COMMAND_MASK));
         menu.add(menuItem);
