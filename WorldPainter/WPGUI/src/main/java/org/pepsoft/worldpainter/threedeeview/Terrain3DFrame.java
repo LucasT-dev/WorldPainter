@@ -12,11 +12,9 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.PhongMaterial;
-import javafx.scene.shape.CullFace;
-import javafx.scene.shape.Mesh;
-import javafx.scene.shape.MeshView;
-import javafx.scene.shape.TriangleMesh;
+import javafx.scene.shape.*;
 import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.scene.transform.Rotate;
 import javafx.scene.transform.Translate;
@@ -60,13 +58,15 @@ public class Terrain3DFrame extends JFrame
     private static final Icon ICON_UPDATE =
             IconUtils.loadScaledIcon("org/pepsoft/worldpainter/icons/update.png");
     private static final Icon ICON_SMOOTH_BLOCK =
-            IconUtils.loadScaledIcon("org/pepsoft/worldpainter/icons/smooth_block.png");
+            IconUtils.loadScaledIcon("org/pepsoft/worldpainter/icons/block_smooth.png");
     private static final Icon ICON_WATER_LAVA =
             IconUtils.loadScaledIcon("org/pepsoft/worldpainter/icons/water_lava.png");
     private static final Icon ICON_TOPOLOGY =
-            IconUtils.loadScaledIcon("org/pepsoft/worldpainter/icons/topology.png");
+            IconUtils.loadScaledIcon("org/pepsoft/worldpainter/icons/contours.png");
     private static final Icon ICON_SUN =
             IconUtils.loadScaledIcon("org/pepsoft/worldpainter/icons/sun.png");
+    private static final Icon ICON_COMPASS =
+            IconUtils.loadScaledIcon("org/pepsoft/worldpainter/icons/compass.png");
 
     // ---------------------------------------------------------------------
     // LOD configuration
@@ -143,18 +143,25 @@ public class Terrain3DFrame extends JFrame
 
     private final AtomicBoolean closed = new AtomicBoolean(false);
 
-    private volatile boolean blocks;
+    private volatile boolean blockMode = true;
     private volatile boolean showContourLines = false;
     private volatile boolean lightingEnabled = true;
 
     // Scene
     private Scene scene;
 
+    private final Group compassGroup = new Group();
+
     private boolean lightsAdded;
     private PointLight sunLight;
 
     private PerspectiveCamera camera;
+    private Rotate cameraTurn;
+    private Rotate cameraTilt;
     // Camera values are copied here so the worker can calculate LOD safely.
+
+    //
+
 
     private volatile double cameraPivotX;
     private volatile double cameraPivotZ;
@@ -190,6 +197,7 @@ public class Terrain3DFrame extends JFrame
         final JFXPanel panel = new JFXPanel();
         add(panel, BorderLayout.CENTER);
 
+
         setSize(1000, 700);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
@@ -220,12 +228,12 @@ public class Terrain3DFrame extends JFrame
         toolbar.setRollover(true);
         toolbar.setBorder(BorderFactory.createEmptyBorder(3, 5, 3, 5));
 
-        toolbar.add(new JLabel("Actualisation :"));
+        toolbar.add(new JLabel("update delay:"));
 
         final JSpinner delaySpinner = new JSpinner(
                 new SpinnerNumberModel(updateDelayMs, 25, 5000, 25));
         delaySpinner.setToolTipText(
-                "Attente après une modification avant le recalcul (millisecondes)");
+                "Wait time after a change before recalculation (milliseconds)");
         delaySpinner.setPreferredSize(new java.awt.Dimension(82, 26));
         delaySpinner.addChangeListener(event ->
                 updateDelayMs = ((Number) delaySpinner.getValue()).intValue());
@@ -234,31 +242,43 @@ public class Terrain3DFrame extends JFrame
         toolbar.add(new JLabel(" ms"));
         toolbar.addSeparator(new java.awt.Dimension(12, 1));
 
-        final JToggleButton modeButton = new JToggleButton("", blocks);
+        final JToggleButton modeButton = new JToggleButton("", blockMode);
         modeButton.setIcon(ICON_SMOOTH_BLOCK);
+        modeButton.setSelected(blockMode);
         modeButton.setToolTipText(
-                "Basculer entre le relief lissé et le rendu en blocs (B)");
+                "Toggle between smoothed relief and blocky rendering");
         modeButton.addActionListener(event -> {
-            blocks = modeButton.isSelected();
+            blockMode = modeButton.isSelected();
             reloadAll();
         });
+
         toolbar.add(modeButton);
         toolbar.addSeparator(new java.awt.Dimension(8, 1));
 
         final JToggleButton contoursButton = new JToggleButton("", false);
         contoursButton.setIcon(ICON_TOPOLOGY);
         contoursButton.setSelected(showContourLines);
-        contoursButton.setToolTipText("Afficher / masquer les courbes de niveau");
+        contoursButton.setToolTipText("Show / Hide contours");
         contoursButton.addActionListener(event -> {
             showContourLines = contoursButton.isSelected();
             reloadAll();
         });
         toolbar.add(contoursButton);
+
+        final JToggleButton compassButton = new JToggleButton("", false);
+        compassButton.setIcon(ICON_COMPASS);
+        compassButton.setSelected(true);
+        compassButton.setToolTipText("Show / Hide compass");
+        compassButton.addActionListener(event -> Platform.runLater(() ->
+                setCompassVisible(compassButton.isSelected())
+        ));
+        toolbar.add(compassButton);
+
         toolbar.addSeparator(new java.awt.Dimension(8, 1));
 
         final JToggleButton fluidsButton = new JToggleButton("", true);
         fluidsButton.setIcon(ICON_WATER_LAVA);
-        fluidsButton.setToolTipText("Afficher / masquer l'eau et la lave");
+        fluidsButton.setToolTipText("Show / Hide water ad lava");
         fluidsButton.addActionListener(event ->
                 Platform.runLater(() ->
                         fluidRoot.setVisible(fluidsButton.isSelected())));
@@ -266,7 +286,7 @@ public class Terrain3DFrame extends JFrame
 
         final JToggleButton lightingButton = new JToggleButton("", true);
         lightingButton.setIcon(ICON_SUN);
-        lightingButton.setToolTipText("Activer / désactiver la lumière supplémentaire");
+        lightingButton.setToolTipText("Enable / Disable sun light");
         lightingButton.addActionListener(event -> {
             lightingEnabled = lightingButton.isSelected();
             Platform.runLater(() -> {
@@ -285,7 +305,7 @@ public class Terrain3DFrame extends JFrame
 
         final JToggleButton pinButton = new JToggleButton("", false);
         pinButton.setIcon(ICON_PIN);
-        pinButton.setToolTipText("Garder la fenêtre 3D au-dessus des autres fenêtres");
+        pinButton.setToolTipText("Pin the window");
         pinButton.addActionListener(event ->
                 setAlwaysOnTop(pinButton.isSelected()));
         toolbar.add(pinButton);
@@ -293,12 +313,74 @@ public class Terrain3DFrame extends JFrame
 
         final JButton refreshButton = new JButton("");
         refreshButton.setIcon(ICON_UPDATE);
-        refreshButton.setToolTipText("Actualiser toutes les tiles");
+        refreshButton.setToolTipText("Update all tiles");
         refreshButton.addActionListener(event -> reloadAll());
         toolbar.add(refreshButton);
 
 
         return toolbar;
+    }
+
+    private void createCompass() {
+
+        final Circle background = new Circle(45);
+        background.setFill(Color.rgb(20, 20, 20, 0.75));
+        background.setStroke(Color.LIGHTGRAY);
+        background.setStrokeWidth(1.5);
+
+        // Aiguille Nord
+        final Line north = new Line(0, 0, 0, -25);
+        north.setStroke(Color.RED);
+        north.setStrokeWidth(4);
+
+        // Aiguille Sud
+        final Line south = new Line(0, 0, 0, 25);
+        south.setStroke(Color.WHITE);
+        south.setStrokeWidth(4);
+
+        // Directions cardinales
+        final Text n = createCompassLabel("N", Color.RED, -5, -24);
+        final Text s = createCompassLabel("S", Color.WHITE, -5, 39);
+        final Text e = createCompassLabel("E", Color.WHITE, 32, 5);
+        final Text w = createCompassLabel("O", Color.WHITE, -40, 5);
+
+        compassGroup.getChildren().addAll(
+                background,
+                north,
+                south,
+                n, s, e, w
+        );
+    }
+
+    private void updateCompass() {
+        if (compassGroup == null || cameraTurn == null) {
+            return;
+        }
+
+        compassGroup.setRotate(-cameraTurn.getAngle());
+    }
+
+    private Text createCompassLabel(
+            String value,
+            Color color,
+            double x,
+            double y) {
+
+        final Text text = new Text(value);
+        text.setFill(color);
+        text.setFont(Font.font("Arial", FontWeight.BOLD, 12));
+        text.setTranslateX(x);
+        text.setTranslateY(y);
+
+        return text;
+    }
+
+    private void setCompassVisible(boolean visible) {
+
+        if (compassGroup != null) {
+            compassGroup.setVisible(visible);
+            compassGroup.setManaged(false);
+        }
     }
 
     private JComboBox<String> createSceneColorSelector() {
@@ -390,10 +472,6 @@ public class Terrain3DFrame extends JFrame
                 schedulePendingUpdateLocked(0);
             }
         }
-    }
-
-    private void markTileDirty(int tx, int ty) {
-        markTileDirty(tx, ty, UPDATE_ALL);
     }
 
     private void markTileDirty(int tx, int ty, int updateFlags) {
@@ -656,7 +734,7 @@ public class Terrain3DFrame extends JFrame
 
             terrainMaterial.setDiffuseMap(SwingFXUtils.toFXImage(tile.image, null));
 
-            TriangleMesh terrainMesh = blocks
+            TriangleMesh terrainMesh = blockMode
                     ? blockMesh(tile)
                     : smoothMesh(tile);
 
@@ -724,13 +802,6 @@ public class Terrain3DFrame extends JFrame
         loadedLodSteps.remove(key);
     }
 
-    private MeshView view(TriangleMesh mesh, PhongMaterial material) {
-        final MeshView meshView = new MeshView(mesh);
-        meshView.setMaterial(material);
-        meshView.setCullFace(CullFace.NONE);
-        return meshView;
-    }
-
     // ---------------------------------------------------------------------
     // Lighting, camera and scene
     // ---------------------------------------------------------------------
@@ -763,18 +834,37 @@ public class Terrain3DFrame extends JFrame
         camera.setFarClip(20000);
         camera.getTransforms().addAll(pivot, turn, tilt, distance);
 
+        this.cameraTurn = turn;
+        this.cameraTilt = tilt;
+
         final SubScene subScene = new SubScene(
                 world, 1000, 700, true, SceneAntialiasing.BALANCED);
 
         subScene.setCamera(camera);
 
-        final Pane root = new Pane(subScene);
+        final Pane root = new Pane();
+
+        root.getChildren().add(subScene);
+
         subScene.widthProperty().bind(root.widthProperty());
         subScene.heightProperty().bind(root.heightProperty());
 
+        // Compass
+        createCompass();
+
+        compassGroup.setManaged(false);
+        compassGroup.setLayoutX(50);
+
+        root.getChildren().add(compassGroup);
+
+        // bottom left
+        compassGroup.layoutYProperty().bind(
+                root.heightProperty().subtract(50)
+        );
+
         // Technical HUD.
         hudText = new Text(12, 20, "3D");
-        hudText.setFont(Font.font("Monospaced", 12));
+        hudText.setFont(Font.font("Monospaced", FontWeight.BOLD, 12));
         hudText.setFill(Color.BLACK);
         hudText.setMouseTransparent(true);
 
@@ -885,7 +975,7 @@ public class Terrain3DFrame extends JFrame
 
         scene.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.B) {
-                blocks = !blocks;
+                blockMode = !blockMode;
                 reloadAll();
             } else if (e.getCode() == KeyCode.F5) {
                 reloadAll();
@@ -929,7 +1019,10 @@ public class Terrain3DFrame extends JFrame
 
                 cameraChanged(pivot, distance);
             }
+            updateCompass();
+
         });
+
 
         root.setOnMouseReleased(e -> cameraChanged(pivot, distance));
 
@@ -1816,8 +1909,7 @@ public class Terrain3DFrame extends JFrame
             if (node instanceof MeshView) {
                 Mesh mesh = ((MeshView) node).getMesh();
 
-                if (mesh instanceof TriangleMesh) {
-                    TriangleMesh triangleMesh = (TriangleMesh) mesh;
+                if (mesh instanceof TriangleMesh triangleMesh) {
                     triangles += triangleMesh.getFaces().size() / 6;
                 }
             }
@@ -1948,12 +2040,9 @@ public class Terrain3DFrame extends JFrame
         }
     }
 
-
-
     // ---------------------------------------------------------------------
     // SmoothFaceBuilder
     // ---------------------------------------------------------------------
-
 
     private static final class SmoothFaceBuilder {
 
@@ -1999,8 +2088,7 @@ public class Terrain3DFrame extends JFrame
     // ---------------------------------------------------------------------
 
     private static final class TileData {
-        private final float[][] heights =
-                new float[TILE_SIZE + 1][TILE_SIZE + 1];
+        private final float[][] heights = new float[TILE_SIZE + 1][TILE_SIZE + 1];
 
         private final Quads water = new Quads();
         private final Quads lava = new Quads();
